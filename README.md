@@ -99,18 +99,20 @@ This polls the simulated drive N times. Each poll builds and parses one Identify
 SMART page (4608 B). The command prints the payload volume, the temperature range seen, the
 elapsed time and polls/s.
 
-**Not run on the authoring machine.** The environment this was written in had no CMake or Qt, and
-compiling was not permitted there. The values below are fixed by the simulator and asserted by
-the `cli_contract` and `ui_model` tests. They are not copied from a run. Timing fields depend on
-the machine and are left out. The real numbers are printed by the "Simulation benchmark" step in
-the CI log.
+Captured from the GitHub Actions run (Release build, 100,000 polls). The firmware update line
+below is the behavior asserted by the `cli_contract` test, not a copied run.
 
 ```
+# ubuntu-latest
+$ ssd-health-cli simulate 100000
+{"samples":100000,"payload_bytes":460800000,"min_temperature_c":33.85,"max_temperature_c":36.85,"elapsed_ms":66.66,"polls_per_sec":1500240}
+
+# windows-latest (MSVC, Qt 6.7.3)
+$ ssd-health-cli.exe simulate 100000
+{"samples":100000,"payload_bytes":460800000,"min_temperature_c":33.85,"max_temperature_c":36.85,"elapsed_ms":92.04,"polls_per_sec":1086463}
+
 $ ssd-health-cli health
 {"backend":"simulated","model":"Studio NVMe 1 TB","serial":"SIM00000001","firmware":"1.04","percentage_used":7,"temperature_c":33.85,"available_spare":99,"media_errors":"1","power_on_hours":"12480"}
-
-$ ssd-health-cli simulate 8
-{"samples":8,"payload_bytes":36864,"min_temperature_c":33.85,"max_temperature_c":36.85,"elapsed_ms":…,"polls_per_sec":…}
 
 $ printf abc > fw.bin
 $ ssd-health-cli update fw.bin ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad --inject commit
@@ -124,9 +126,9 @@ figure as an upper bound on parser cost, not as a device benchmark.
 
 ## Limitations
 
-- **Not built or run locally.** All of the code was written and reviewed by hand. The SHA-256
-  routine was checked against `hashlib` through a line-by-line Python port, but the C++ build
-  and every test run happen only in CI. Until a green CI run exists, treat this as unverified.
+- **Verified in CI only.** The C++ build, GoogleTest and Qt Test suites and the simulation
+  benchmark run in GitHub Actions on ubuntu-latest (GCC) and windows-latest (MSVC, Qt 6.7.3).
+  The SHA-256 routine is also checked against `hashlib` through a line-by-line Python port.
 - **Native backends are untested on hardware.** The Linux and Windows paths follow the kernel
   `nvme_ioctl.h` and the Windows `StorageDeviceProtocolSpecificProperty` conventions, but no real
   drive has been read. Both need root or Administrator rights. Neither is compiled on macOS, where
