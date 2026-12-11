@@ -1,0 +1,10 @@
+build*/
+out/
+CMakeUserPresets.json
+CMakeLists.txt.user
+compile_commands.json
+.vs/
+.vscode/
+.idea/
+*.bin
+.DS_Store
